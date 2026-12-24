@@ -1,0 +1,571 @@
+-- bunn1.lua
+-- Cute pink interface for your own Roblox Studio experience.
+-- Place this LocalScript in StarterPlayer > StarterPlayerScripts.
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local oldGui = playerGui:FindFirstChild("bunn1")
+if oldGui then
+    oldGui:Destroy()
+end
+
+local PINK = Color3.fromRGB(255, 190, 215)
+local PALE = Color3.fromRGB(255, 229, 239)
+local WHITE = Color3.fromRGB(255, 250, 252)
+local DARK = Color3.fromRGB(145, 75, 105)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "bunn1"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local main = Instance.new("Frame")
+main.Name = "Main"
+main.Size = UDim2.fromOffset(570, 360)
+main.Position = UDim2.new(0.5, -285, 0.5, -180)
+main.BackgroundColor3 = WHITE
+main.BorderSizePixel = 0
+main.Parent = gui
+
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 16)
+
+local mainStroke = Instance.new("UIStroke")
+mainStroke.Color = PINK
+mainStroke.Thickness = 2
+mainStroke.Parent = main
+
+local top = Instance.new("Frame")
+top.Size = UDim2.new(1, 0, 0, 48)
+top.BackgroundColor3 = PALE
+top.BorderSizePixel = 0
+top.Parent = main
+Instance.new("UICorner", top).CornerRadius = UDim.new(0, 16)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -100, 1, 0)
+title.Position = UDim2.fromOffset(16, 0)
+title.BackgroundTransparency = 1
+title.Text = "bunn1  ♡"
+title.TextColor3 = DARK
+title.Font = Enum.Font.GothamBold
+title.TextSize = 21
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = top
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(32, 30)
+close.Position = UDim2.new(1, -42, 0, 9)
+close.BackgroundColor3 = PINK
+close.Text = "×"
+close.TextColor3 = DARK
+close.TextSize = 22
+close.Font = Enum.Font.GothamBold
+close.Parent = top
+Instance.new("UICorner", close).CornerRadius = UDim.new(0, 9)
+
+local sidebar = Instance.new("Frame")
+sidebar.Size = UDim2.new(0, 145, 1, -62)
+sidebar.Position = UDim2.fromOffset(10, 55)
+sidebar.BackgroundColor3 = PALE
+sidebar.BorderSizePixel = 0
+sidebar.Parent = main
+Instance.new("UICorner", sidebar).CornerRadius = UDim.new(0, 12)
+
+local sideLayout = Instance.new("UIListLayout")
+sideLayout.Padding = UDim.new(0, 8)
+sideLayout.SortOrder = Enum.SortOrder.LayoutOrder
+sideLayout.Parent = sidebar
+
+local sidePadding = Instance.new("UIPadding")
+sidePadding.PaddingTop = UDim.new(0, 12)
+sidePadding.PaddingLeft = UDim.new(0, 10)
+sidePadding.PaddingRight = UDim.new(0, 10)
+sidePadding.Parent = sidebar
+
+local content = Instance.new("Frame")
+content.Size = UDim2.new(1, -170, 1, -72)
+content.Position = UDim2.fromOffset(160, 60)
+content.BackgroundTransparency = 1
+content.Parent = main
+
+local pages = {}
+
+local function makeLabel(parent, text, y, height, size)
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -12, 0, height or 30)
+    label.Position = UDim2.fromOffset(6, y)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = DARK
+    label.Font = Enum.Font.Gotham
+    label.TextSize = size or 14
+    label.TextWrapped = true
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = parent
+    return label
+end
+
+local function makePage(name)
+    local page = Instance.new("Frame")
+    page.Name = name
+    page.Size = UDim2.fromScale(1, 1)
+    page.BackgroundColor3 = WHITE
+    page.BorderSizePixel = 0
+    page.Visible = false
+    page.Parent = content
+    Instance.new("UICorner", page).CornerRadius = UDim.new(0, 12)
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = PALE
+    stroke.Thickness = 1
+    stroke.Parent = page
+
+    pages[name] = page
+    return page
+end
+
+local function showPage(name)
+    for pageName, page in pairs(pages) do
+        page.Visible = pageName == name
+    end
+end
+
+local function makeButton(parent, text, y, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -24, 0, 38)
+    button.Position = UDim2.fromOffset(12, y)
+    button.BackgroundColor3 = PALE
+    button.Text = text
+    button.TextColor3 = DARK
+    button.Font = Enum.Font.GothamSemibold
+    button.TextSize = 14
+    button.Parent = parent
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 10)
+    button.MouseButton1Click:Connect(callback)
+    return button
+end
+
+local function makeTab(name, icon)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, 0, 0, 38)
+    button.BackgroundColor3 = WHITE
+    button.Text = icon .. "  " .. name
+    button.TextColor3 = DARK
+    button.Font = Enum.Font.GothamSemibold
+    button.TextSize = 13
+    button.Parent = sidebar
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 9)
+
+    button.MouseButton1Click:Connect(function()
+        showPage(name)
+    end)
+end
+
+-- HOME
+local home = makePage("Home")
+makeLabel(home, "Welcome to bunn1! ♡", 18, 35, 20)
+makeLabel(home, "A soft pink little interface for your own Roblox game.", 58, 48, 14)
+makeLabel(home, "Choose a tab on the left to get started.", 112, 30, 13)
+
+-- PLAYER
+local playerPage = makePage("Player")
+makeLabel(playerPage, "Player", 16, 32, 19)
+makeLabel(playerPage, "This page is ready for your own game's player settings.", 54, 55, 14)
+
+-- VISUALS
+local visuals = makePage("Visuals")
+makeLabel(visuals, "Shaders ♡", 12, 32, 19)
+makeLabel(visuals, "Choose a client-side lighting look. Tap a preset to switch.", 44, 38, 12)
+
+local Lighting = game:GetService("Lighting")
+
+local shaderNames = {
+    "bunn1_ShaderAtmosphere",
+    "bunn1_ShaderColor",
+    "bunn1_ShaderBloom",
+    "bunn1_ShaderBlur"
+}
+
+local originalLighting = {
+    Ambient = Lighting.Ambient,
+    OutdoorAmbient = Lighting.OutdoorAmbient,
+    Brightness = Lighting.Brightness,
+    ClockTime = Lighting.ClockTime,
+    FogColor = Lighting.FogColor,
+    FogStart = Lighting.FogStart,
+    FogEnd = Lighting.FogEnd,
+    EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale,
+    EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale
+}
+
+local function clearBunn1Shaders()
+    for _, name in ipairs(shaderNames) do
+        local effect = Lighting:FindFirstChild(name)
+        if effect then
+            effect:Destroy()
+        end
+    end
+
+    Lighting.Ambient = originalLighting.Ambient
+    Lighting.OutdoorAmbient = originalLighting.OutdoorAmbient
+    Lighting.Brightness = originalLighting.Brightness
+    Lighting.ClockTime = originalLighting.ClockTime
+    Lighting.FogColor = originalLighting.FogColor
+    Lighting.FogStart = originalLighting.FogStart
+    Lighting.FogEnd = originalLighting.FogEnd
+    Lighting.EnvironmentDiffuseScale = originalLighting.EnvironmentDiffuseScale
+    Lighting.EnvironmentSpecularScale = originalLighting.EnvironmentSpecularScale
+end
+
+local function addColorEffect(tint, saturation, contrast, brightness)
+    local effect = Instance.new("ColorCorrectionEffect")
+    effect.Name = "bunn1_ShaderColor"
+    effect.TintColor = tint
+    effect.Saturation = saturation
+    effect.Contrast = contrast
+    effect.Brightness = brightness
+    effect.Parent = Lighting
+end
+
+local function addBloom(intensity, size, threshold)
+    local effect = Instance.new("BloomEffect")
+    effect.Name = "bunn1_ShaderBloom"
+    effect.Intensity = intensity
+    effect.Size = size
+    effect.Threshold = threshold
+    effect.Parent = Lighting
+end
+
+local shaderStatus = makeLabel(visuals, "Selected: Original", 84, 22, 12)
+
+local function applyShader(preset)
+    clearBunn1Shaders()
+
+    if preset == "Foggy Glass" then
+        Lighting.Ambient = Color3.fromRGB(165, 177, 190)
+        Lighting.OutdoorAmbient = Color3.fromRGB(190, 202, 215)
+        Lighting.Brightness = 1.6
+        Lighting.FogColor = Color3.fromRGB(190, 205, 218)
+        Lighting.FogStart = 0
+        Lighting.FogEnd = 240
+        Lighting.EnvironmentDiffuseScale = 0.7
+        Lighting.EnvironmentSpecularScale = 1
+
+        local atmosphere = Instance.new("Atmosphere")
+        atmosphere.Name = "bunn1_ShaderAtmosphere"
+        atmosphere.Density = 0.38
+        atmosphere.Offset = 0.1
+        atmosphere.Color = Color3.fromRGB(205, 218, 230)
+        atmosphere.Decay = Color3.fromRGB(125, 145, 165)
+        atmosphere.Glare = 0.15
+        atmosphere.Haze = 2.2
+        atmosphere.Parent = Lighting
+
+        addColorEffect(Color3.fromRGB(220, 232, 245), -0.12, 0.08, 0.02)
+        addBloom(0.35, 40, 1.1)
+        shaderStatus.Text = "Selected: Foggy Glass"
+
+    elseif preset == "Midnight Glass" then
+        Lighting.ClockTime = 0
+        Lighting.Brightness = 1.1
+        Lighting.Ambient = Color3.fromRGB(45, 54, 100)
+        Lighting.OutdoorAmbient = Color3.fromRGB(35, 42, 78)
+        Lighting.EnvironmentDiffuseScale = 0.45
+        Lighting.EnvironmentSpecularScale = 1
+
+        local atmosphere = Instance.new("Atmosphere")
+        atmosphere.Name = "bunn1_ShaderAtmosphere"
+        atmosphere.Density = 0.24
+        atmosphere.Color = Color3.fromRGB(105, 125, 190)
+        atmosphere.Decay = Color3.fromRGB(35, 42, 90)
+        atmosphere.Glare = 0.25
+        atmosphere.Haze = 1.3
+        atmosphere.Parent = Lighting
+
+        addColorEffect(Color3.fromRGB(160, 180, 255), -0.18, 0.2, -0.04)
+        addBloom(0.5, 48, 1.0)
+        shaderStatus.Text = "Selected: Midnight Glass"
+
+    elseif preset == "Normal Glass" then
+        Lighting.Brightness = 2
+        Lighting.Ambient = Color3.fromRGB(200, 200, 205)
+        Lighting.OutdoorAmbient = Color3.fromRGB(175, 180, 190)
+        Lighting.EnvironmentDiffuseScale = 0.8
+        Lighting.EnvironmentSpecularScale = 1
+
+        addColorEffect(Color3.fromRGB(255, 245, 250), 0.03, 0.05, 0.02)
+        addBloom(0.12, 24, 1.4)
+        shaderStatus.Text = "Selected: Normal Glass"
+
+    else
+        shaderStatus.Text = "Selected: Original"
+    end
+end
+
+makeButton(visuals, "☁  Foggy Glass", 114, function()
+    applyShader("Foggy Glass")
+end)
+
+makeButton(visuals, "☾  Midnight Glass", 160, function()
+    applyShader("Midnight Glass")
+end)
+
+makeButton(visuals, "♡  Normal Glass", 206, function()
+    applyShader("Normal Glass")
+end)
+
+makeButton(visuals, "↺  Reset shaders", 252, function()
+    applyShader("Original")
+end)
+
+-- FLY
+local flyPage = makePage("Fly")
+makeLabel(flyPage, "Fly ♡", 14, 32, 20)
+makeLabel(
+    flyPage,
+    "Toggle flight in your own experience. Use WASD to move, Space to rise and LeftControl to descend.",
+    49, 62, 13
+)
+
+-- SETTINGS
+local settings = makePage("Settings")
+makeLabel(settings, "Settings", 16, 32, 19)
+makeLabel(settings, "Press the × button to close bunn1.", 54, 32, 14)
+
+-- TABS
+makeTab("Home", "♡")
+makeTab("Player", "୨୧")
+makeTab("Visuals", "✧")
+makeTab("Fly", "☁")
+makeTab("Settings", "⚙")
+
+showPage("Home")
+
+-- DRAG WINDOW
+do
+    local dragging = false
+    local dragStart
+    local startPosition
+
+    top.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+
+            dragging = true
+            dragStart = input.Position
+            startPosition = main.Position
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (
+            input.UserInputType == Enum.UserInputType.MouseMovement
+            or input.UserInputType == Enum.UserInputType.Touch
+        ) then
+            local delta = input.Position - dragStart
+
+            main.Position = UDim2.new(
+                startPosition.X.Scale,
+                startPosition.X.Offset + delta.X,
+                startPosition.Y.Scale,
+                startPosition.Y.Offset + delta.Y
+            )
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+end
+
+-- FLIGHT CONTROLLER
+local flying = false
+local flySpeed = 55
+local flightConnection
+local attachment
+local velocity
+local orientation
+local savedAutoRotate
+local savedPlatformStand
+local flyButton
+
+local function stopFlying()
+    flying = false
+
+    if flightConnection then
+        flightConnection:Disconnect()
+        flightConnection = nil
+    end
+
+    if velocity then
+        velocity:Destroy()
+        velocity = nil
+    end
+
+    if orientation then
+        orientation:Destroy()
+        orientation = nil
+    end
+
+    if attachment then
+        attachment:Destroy()
+        attachment = nil
+    end
+
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+
+    if humanoid then
+        humanoid.PlatformStand = savedPlatformStand or false
+        humanoid.AutoRotate = savedAutoRotate ~= false
+        humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+    end
+
+    if flyButton then
+        flyButton.Text = "☁  Fly: OFF"
+        flyButton.BackgroundColor3 = PALE
+    end
+end
+
+local function startFlying()
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+
+    if not humanoid or not root then
+        return
+    end
+
+    stopFlying()
+    flying = true
+
+    savedAutoRotate = humanoid.AutoRotate
+    savedPlatformStand = humanoid.PlatformStand
+
+    humanoid.AutoRotate = false
+    humanoid.PlatformStand = true
+
+    attachment = Instance.new("Attachment")
+    attachment.Name = "bunn1FlightAttachment"
+    attachment.Parent = root
+
+    velocity = Instance.new("LinearVelocity")
+    velocity.Name = "bunn1FlightVelocity"
+    velocity.Attachment0 = attachment
+    velocity.RelativeTo = Enum.ActuatorRelativeTo.World
+    velocity.VectorVelocity = Vector3.zero
+    velocity.MaxForce = math.huge
+    velocity.Parent = root
+
+    orientation = Instance.new("AlignOrientation")
+    orientation.Name = "bunn1FlightOrientation"
+    orientation.Attachment0 = attachment
+    orientation.Mode = Enum.OrientationAlignmentMode.OneAttachment
+    orientation.Responsiveness = 18
+    orientation.MaxTorque = math.huge
+    orientation.Parent = root
+
+    flightConnection = RunService.RenderStepped:Connect(function()
+        if not flying or not root.Parent then
+            stopFlying()
+            return
+        end
+
+        local camera = workspace.CurrentCamera
+        if not camera then
+            return
+        end
+
+        local direction = Vector3.zero
+        local look = camera.CFrame.LookVector
+        local right = camera.CFrame.RightVector
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+            direction += look
+        end
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+            direction -= look
+        end
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+            direction += right
+        end
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+            direction -= right
+        end
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+            direction += Vector3.yAxis
+        end
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+            direction -= Vector3.yAxis
+        end
+
+        if direction.Magnitude > 0 then
+            direction = direction.Unit
+        end
+
+        velocity.VectorVelocity = direction * flySpeed
+
+        local flatLook = Vector3.new(look.X, 0, look.Z)
+
+        if flatLook.Magnitude > 0.01 then
+            orientation.CFrame = CFrame.lookAt(
+                root.Position,
+                root.Position + flatLook.Unit
+            )
+        end
+    end)
+
+    if flyButton then
+        flyButton.Text = "☁  Fly: ON"
+        flyButton.BackgroundColor3 = PINK
+    end
+end
+
+flyButton = makeButton(flyPage, "☁  Fly: OFF", 132, function()
+    if flying then
+        stopFlying()
+    else
+        startFlying()
+    end
+end)
+
+local speedLabel = makeLabel(flyPage, "Flight speed: 55", 181, 24, 13)
+
+local slower = makeButton(flyPage, "−  Slower", 213, function()
+    flySpeed = math.max(10, flySpeed - 5)
+    speedLabel.Text = "Flight speed: " .. flySpeed
+end)
+
+slower.Size = UDim2.new(0.46, -8, 0, 34)
+
+local faster = makeButton(flyPage, "+  Faster", 213, function()
+    flySpeed = math.min(120, flySpeed + 5)
+    speedLabel.Text = "Flight speed: " .. flySpeed
+end)
+
+faster.Size = UDim2.new(0.46, -8, 0, 34)
+faster.Position = UDim2.new(0.5, 2, 0, 213)
+
+player.CharacterAdded:Connect(function()
+    if flying then
+        stopFlying()
+    end
+end)
+
+close.MouseButton1Click:Connect(function()
+    stopFlying()
+    gui:Destroy()
+end)
